@@ -63,13 +63,25 @@ details summary{font-weight:600;cursor:pointer}
 .hbtns{display:flex}
 .hbtns button{font-size:1.15em;background:rgba(255,255,255,.18);border:0;border-radius:12px;width:40px;height:40px;margin-left:4px;color:#fff;cursor:pointer}
 .ticker{background:rgba(0,0,0,.25);color:#fff;border-radius:12px;padding:6px 10px;font-size:.88em;min-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.boardWrap{position:relative;width:100%;aspect-ratio:360/400;margin:8px 0}
+.boardWrap{position:relative;width:100%;aspect-ratio:400/460;margin:8px 0}
 .bsvg{width:100%;height:100%;display:block}
-.bcT{font-size:15px;fill:#14532d;font-weight:600;letter-spacing:2px}
-.bcN{font-size:34px;fill:#14532d;font-weight:600}
 .sp.starSp circle{fill:#fbbf24;stroke:#fff7ed}
-.tok{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:3px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:17px;transition:left .3s,top .3s;box-shadow:0 3px 0 rgba(0,0,0,.25);z-index:2}
-.tok.cur{z-index:3;animation:hop .8s ease-in-out infinite;width:36px;height:36px;margin:-18px 0 0 -18px;font-size:21px}
+.fopt{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#facc15;color:#78350f;font-weight:600;display:flex;align-items:center;justify-content:center;z-index:5;animation:pulse .8s infinite;box-shadow:0 0 0 4px rgba(250,204,21,.45);pointer-events:none}
+.fopt.no{background:#9ca3af;color:#fff;box-shadow:none;animation:none}
+.mapPrev{max-width:300px;margin:8px auto}.mapPrev svg{width:100%;display:block}
+@media (orientation:landscape) and (min-width:640px){
+ #app{max-width:none;padding:8px 14px}
+ .game{display:grid;grid-template-columns:auto minmax(300px,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:16px;height:calc(100vh - 16px)}
+ .game .hdr{grid-column:2;grid-row:1}.game .ticker{grid-column:2;grid-row:2}
+ .game .boardWrap{grid-column:1;grid-row:1/span 3;height:calc(100vh - 16px);width:auto;margin:0}
+ .game .gside{grid-column:2;grid-row:3;overflow:auto;padding:8px 0}
+}
+@media (orientation:landscape) and (min-width:1100px){
+ .game .gside,.game .hdr,.game .ticker{font-size:1.25em}
+ .ovc{max-width:680px;font-size:1.2em}
+}
+.tok{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#fff;border:3px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:17px;transition:left .3s,top .3s;box-shadow:0 3px 0 rgba(0,0,0,.25);z-index:2}
+.tok.cur{z-index:3;animation:hop .8s ease-in-out infinite;width:34px;height:34px;margin:-17px 0 0 -17px;font-size:20px}
 .star{position:absolute;font-size:30px;width:30px;margin:-42px 0 0 -15px;transition:left .5s,top .5s;animation:bob 1.4s ease-in-out infinite;filter:drop-shadow(0 0 6px #fde047);z-index:4;pointer-events:none;text-align:center}
 .panel{background:#fff;border-radius:20px;padding:12px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
 .wait{text-align:center;padding:10px;font-size:1.1em;color:#4b5563}
@@ -156,12 +168,80 @@ const ITEMS={
   golden:{n:'Dado dorado',e:'🎯',c:12,d:'Tú eliges el número (1-10)'},
   magnet:{n:'Imán',e:'🧲',c:8,d:'Roba 5 monedas a un rival'}
 };
-const BOARD=['start','blue','event','blue','red','blue','shop','blue','duel','blue','event','red','blue','blue','event','blue','red','shop','blue','duel','blue','event','red','blue'];
-const N=BOARD.length;
-const SP={start:{c:'#f59e0b',i:'🏁',fs:13},blue:{c:'#3b82f6',i:'+',fs:18},red:{c:'#ef4444',i:'−',fs:18},event:{c:'#10b981',i:'?',fs:16},shop:{c:'#a855f7',i:'🛍',fs:12},duel:{c:'#f97316',i:'⚔',fs:14}};
-const COORDS=BOARD.map((_,i)=>{const t=-Math.PI/2+2*Math.PI*i/N,c=Math.cos(t),s=Math.sin(t),pw=.7;
-  let x=180+148*Math.sign(c)*Math.pow(Math.abs(c),pw), y=200+170*Math.sign(s)*Math.pow(Math.abs(s),pw);
-  x+=5*Math.sin(3*t); return [Math.round(x*10)/10,Math.round(y*10)/10];});
+/* ================= MAPAS ================= */
+const TOLL=5;
+const TL={b:'blue',r:'red',e:'event',s:'shop',d:'duel'};
+const MAPS=[
+ {id:'isla',n:'Isla Tropical',d:'El más sencillo: un gran atajo por la selva, pero hay que pagar la caseta 🚧.',e:'🏝️',bg:['#bbf7d0','#4ade80'],bd:'#15803d',road:'#fef3c7',tx:'#14532d',c:[118,200],
+  decor:[['🌴',255,150],['🌺',200,105],['🐚',150,375],['🌴',285,285],['🦀',245,365],['🥥',105,290]],
+  j:{S:[200,40,'start'],A:[345,115],B:[345,345,'event'],C:[200,420],D:[55,345],E:[55,115]},
+  s:[{f:'S',to:'A',t:'bbeb'},{f:'A',to:'B',t:'bebrb'},{f:'B',to:'C',t:'bdbb'},{f:'C',to:'D',t:'rbeb'},{f:'D',to:'E',t:'bsbrb'},{f:'E',to:'S',t:'bebr'},
+     {f:'A',to:'D',t:'brrebrb',g:'toll',n:'Atajo de la selva'}]},
+ {id:'bosque',n:'Bosque Encantado',d:'Dos senderos que se cruzan en el claro y un puente 🌉 que abre una ronda sí y otra no.',e:'🌲',bg:['#4d7c0f','#14532d'],bd:'#052e16',road:'#e7c99a',tx:'#ecfccb',c:[300,240],
+  decor:[['🌲',125,232],['🍄',200,120],['🦉',200,345],['🌲',345,232],['✨',300,310],['🌙',350,45]],
+  j:{X:[200,232,'start'],TR:[335,105],TL:[65,105,'event'],BL:[65,360],BR:[335,360,'event']},
+  s:[{f:'X',to:'TR',t:'bebb',n:'Sendero de arriba'},{f:'TR',to:'TL',v:[[200,40]],t:'bsbrbebd'},{f:'TL',to:'X',t:'brbb',n:'Volver al claro'},
+     {f:'X',to:'BL',t:'bbrb',n:'Sendero de abajo'},{f:'BL',to:'BR',v:[[200,425]],t:'bebdbrsb'},{f:'BR',to:'X',t:'bebr'},
+     {f:'TL',to:'BL',v:[[28,232]],t:'brebb',g:'bridge',par:0,n:'Puente del río'}]},
+ {id:'dulces',n:'Castillo de Dulces',d:'Un atajo de caramelo lleno de casillas rojas y un puente de galleta que se abre y se cierra.',e:'🍭',bg:['#fce7f3','#f472b6'],bd:'#be185d',road:'#fff7ed',tx:'#831843',c:[200,300],
+  decor:[['🏰',200,215],['🍭',38,40],['🧁',362,40],['🍩',355,430],['🍬',45,430],['🍫',200,375]],
+  j:{S:[200,38,'start'],R1:[350,115],R2:[350,345,'event'],Bt:[200,422],L2:[50,345],L1:[50,115,'event']},
+  s:[{f:'S',to:'R1',t:'bebb'},{f:'R1',to:'R2',t:'bsbrb'},{f:'R2',to:'Bt',t:'bdbb'},{f:'Bt',to:'L2',t:'rbeb'},{f:'L2',to:'L1',t:'bsbrb'},{f:'L1',to:'S',t:'bebr'},
+     {f:'R1',to:'Bt',v:[[268,175],[268,300]],t:'rbrerbr',n:'Atajo de caramelo'},
+     {f:'L2',to:'S',v:[[132,300],[132,175]],t:'bbebbebb',g:'bridge',par:1,n:'Puente de galleta'}]},
+ {id:'espacio',n:'Estación Espacial',d:'El más laberíntico: tres cruces, un túnel con puente y una puerta con caseta.',e:'🚀',bg:['#312e81','#0f172a'],bd:'#020617',road:'#818cf8',tx:'#e0e7ff',c:[62,62],
+  decor:[['🪐',335,70],['🌍',60,400],['🛸',140,175],['☄️',262,292],['👽',140,292],['🌙',262,175]],
+  j:{T:[200,40,'start'],R:[362,232],B:[200,425,'event'],L:[38,232],H:[200,232,'event']},
+  s:[{f:'T',to:'R',t:'bebrbb'},{f:'R',to:'B',t:'bsbebd'},{f:'B',to:'L',t:'rbbebr'},{f:'L',to:'T',t:'bebsbb'},
+     {f:'T',to:'H',t:'brreb',g:'bridge',par:0,n:'Túnel estelar'},{f:'L',to:'H',t:'bebr',g:'toll',n:'Puerta de la estación'},
+     {f:'H',to:'B',t:'bdbbr',n:'Bajar al hangar'},{f:'H',to:'R',t:'brbe',n:'Ir al radar'}]},
+ {id:'volcan',n:'Volcán Lava',d:'Al cráter solo se entra por el puente de lava; adentro puedes dar vueltas o salir.',e:'🌋',bg:['#fed7aa','#f97316'],bd:'#9a3412',road:'#fef3c7',tx:'#7c2d12',c:[200,270],
+  decor:[['🌋',200,214],['🔥',345,55],['🦖',55,55],['🪨',345,415],['🌵',55,415]],
+  j:{S:[200,38,'start'],E:[365,232],Bt:[200,428],W:[35,232,'event'],IW:[118,232],IE:[282,232,'event']},
+  s:[{f:'S',to:'E',v:[[330,90]],t:'bebrb'},{f:'E',to:'Bt',v:[[330,380]],t:'bsbeb'},{f:'Bt',to:'W',v:[[70,380]],t:'rbdbb'},{f:'W',to:'S',v:[[70,90]],t:'bebsb'},
+     {f:'W',to:'IW',t:'r',g:'bridge',par:0,n:'Puente de lava'},
+     {f:'IW',to:'IE',v:[[140,175],[200,150],[260,175]],t:'bebbeb'},
+     {f:'IE',to:'IW',v:[[260,292],[200,316],[140,292]],t:'brbrbd',n:'Dar otra vuelta al cráter'},
+     {f:'IE',to:'E',t:'b',n:'Salir del cráter'}]}
+];
+function compileMap(m){const nodes=[],jid={};
+  for(const [k,v] of Object.entries(m.j)){jid[k]=nodes.length;nodes.push({x:v[0],y:v[1],t:v[2]||'blue',next:[],jn:true});}
+  const gates=[];
+  m.s.forEach((sg,si)=>{const pts=[m.j[sg.f],...(sg.v||[]),m.j[sg.to]];const lens=[];let tot=0;
+    for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);lens.push(d);tot+=d;}
+    const at=f=>{let d=f*tot;for(let i=0;i<lens.length;i++){if(d<=lens[i]||i===lens.length-1){const r=lens[i]?d/lens[i]:0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*r,pts[i][1]+(pts[i+1][1]-pts[i][1])*r];}d-=lens[i];}};
+    const n=sg.t.length;let prev=jid[sg.f];
+    for(let i=0;i<=n;i++){let id;
+      if(i<n){const [x,y]=at((i+1)/(n+1));id=nodes.length;nodes.push({x:Math.round(x),y:Math.round(y),t:TL[sg.t[i]],next:[]});}else id=jid[sg.to];
+      const e={to:id,seg:si};if(i===0){if(sg.g){e.g=sg.g;e.par=sg.par||0;}if(sg.n)e.n=sg.n;}
+      nodes[prev].next.push(e);
+      if(i===0&&sg.g)gates.push({from:prev,to:id,g:sg.g,par:sg.par||0,x:(nodes[prev].x+nodes[id].x)/2,y:(nodes[prev].y+nodes[id].y)/2});
+      prev=id;}});
+  const start=jid[Object.keys(m.j).find(k=>m.j[k][2]==='start')];
+  nodes.forEach((n,i)=>n.id=i);
+  const stars=nodes.filter(n=>n.t==='blue'&&!n.jn).map(n=>n.id);
+  return Object.assign({},m,{nodes,start,gates,stars});}
+const MAPC={};MAPS.forEach(m=>MAPC[m.id]=compileMap(m));
+function distFrom(mp,from){const d=new Array(mp.nodes.length).fill(Infinity);d[from]=0;const q=[from];while(q.length){const u=q.shift();for(const e of mp.nodes[u].next)if(d[e.to]===Infinity){d[e.to]=d[u]+1;q.push(e.to);}}return d;}
+
+
+const SP={start:{c:'#f59e0b',i:'🏁',fs:11},blue:{c:'#3b82f6',i:'+',fs:16},red:{c:'#ef4444',i:'−',fs:16},event:{c:'#10b981',i:'?',fs:14},shop:{c:'#a855f7',i:'🛍',fs:10},duel:{c:'#f97316',i:'⚔',fs:12}};
+function gatesSVG(mp,round){return mp.gates.map(g=>{const open=g.g==='toll'||((round+g.par)%2===1);return `<g class="gate"><circle cx="${g.x}" cy="${g.y}" r="11" fill="${g.g==='toll'?'#fde047':open?'#bbf7d0':'#fecaca'}" stroke="${mp.bd}" stroke-width="2"/><text x="${g.x}" y="${g.y+5}" text-anchor="middle" font-size="13">${g.g==='toll'?'🚧':open?'🌉':'⛔'}</text></g>`;}).join('');}
+function boardSVG(mp,round){round=round||1;
+  const edges=[];mp.nodes.forEach(n=>n.next.forEach(e=>{const b=mp.nodes[e.to];edges.push(`<line x1="${n.x}" y1="${n.y}" x2="${b.x}" y2="${b.y}" stroke="${mp.road}" stroke-width="16" stroke-linecap="round"/>`);}));
+  const arrows=[];mp.nodes.forEach(n=>{if(n.next.length>1||n.jn)n.next.forEach(e=>{const b=mp.nodes[e.to];const ang=Math.atan2(b.y-n.y,b.x-n.x)*180/Math.PI;const mx=n.x+(b.x-n.x)*.5,my=n.y+(b.y-n.y)*.5;
+    arrows.push(`<g transform="translate(${mx} ${my}) rotate(${ang})"><path d="M-4,-5 L4,0 L-4,5" fill="none" stroke="${mp.bd}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></g>`);});});
+  const gates=gatesSVG(mp,round);
+  const decor=mp.decor.map(([e,x,y])=>`<text x="${x}" y="${y}" font-size="${e==='🏰'||e==='🌋'?46:24}" text-anchor="middle" dominant-baseline="middle">${e}</text>`).join('');
+  return `<svg viewBox="0 0 400 460" class="bsvg" xmlns="http://www.w3.org/2000/svg">
+  <defs><radialGradient id="bgg-${mp.id}" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="${mp.bg[0]}"/><stop offset="1" stop-color="${mp.bg[1]}"/></radialGradient></defs>
+  <rect x="4" y="4" width="392" height="452" rx="50" fill="url(#bgg-${mp.id})" stroke="${mp.bd}" stroke-width="4"/>
+  ${decor}${edges.join('')}${arrows.join('')}
+  <text x="${mp.c[0]}" y="${mp.c[1]-14}" text-anchor="middle" class="bcT" fill="${mp.tx}" font-size="12" font-weight="600" letter-spacing="2" id="bRound">RONDA</text>
+  <text x="${mp.c[0]}" y="${mp.c[1]+14}" text-anchor="middle" class="bcN" fill="${mp.tx}" font-size="26" font-weight="600" id="bRoundN">1/10</text>
+  ${mp.nodes.map(n=>{const s=SP[n.t];return `<g class="sp" id="sp${n.id}"><circle cx="${n.x}" cy="${n.y}" r="${n.jn?14:12}" fill="${s.c}" stroke="#fff" stroke-width="${n.jn?3.5:2.5}"/><text x="${n.x}" y="${n.y+(s.fs>13?5.5:4.5)}" text-anchor="middle" font-size="${s.fs}" fill="#fff" font-weight="700">${s.i}</text></g>`;}).join('')}
+  <g id="gGates">${gates}</g></svg>`;}
+
 
 /* ================= MINIJUEGOS ================= */
 const GAMES=[
@@ -204,11 +284,13 @@ const HELP=`<ul>
 <li><b>Crea una sala</b> en un teléfono y comparte el código de 4 letras. Los demás eligen “Unirme”. Se necesita internet.</li>
 <li>O usa <b>un solo teléfono</b> y pásenlo por turnos.</li>
 <li>En tu turno tira el dado (1-10) y avanza. 🔵 da monedas, 🔴 quita, ❓ es un evento sorpresa, 🛍️ es la tienda y ⚔️ es un duelo.</li>
+<li>Hay <b>cruces</b> 🔀 donde eliges camino. Algunos atajos tienen <b>caseta</b> 🚧 (cuesta ${TOLL} 🪙) y otros un <b>puente</b> 🌉 que se abre una ronda sí y otra no (⛔ = cerrado).</li>
 <li>Si pasas por la ⭐ con ${STAR_COST} 🪙 puedes comprarla. Al comprarla, se muda a otro lugar.</li>
 <li>Al terminar cada ronda hay un <b>minijuego de verdad</b> elegido al azar. Cada quien ve la regla de su edad para que adultos y niños compitan parejo. El anfitrión es el juez y registra quién ganó.</li>
 <li>En las últimas rondas llega el <b>frenesí</b>: las casillas valen el doble.</li>
 <li>Gana quien tenga más ⭐ al final (en empate, más 🪙). Al final se reparten 3 estrellas extra.</li>
-<li>Elige “Equipo” si varias personas comparten un teléfono.</li></ul>`;
+<li>Elige “Equipo” si varias personas comparten un teléfono. El anfitrión puede agregar jugadores que juegan desde su teléfono (ideal para niños).</li>
+<li><b>En la TV:</b> abre el juego en el navegador de la TV (o una laptop con HDMI) y toca “Usar como pantalla” con el código; o duplica la pantalla del teléfono con “Transmitir / Smart View” y gíralo en horizontal.</li></ul>`;
 
 /* ================= UTILIDADES ================= */
 const $=s=>document.querySelector(s);
@@ -235,14 +317,19 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ================= ESTADO GLOBAL ================= */
 let S=null, isHost=false, local=false, myPid=null, code='', hostResumed=false;
+let builtMap=null, builtRound=-1, spectator=false;
 let gameBuilt=false, ovKey='', ovTimers=[], localModal=null, resSel=[], prevCoins={}, mgTimerId=null, mgTimerEnd=0, lastBeep=-1, lastTurnPk=-1;
 let profile=load('ft_profile')||{name:'',avatar:AVATARS[rint(AVATARS.length)],type:'adulto'};
 let la={av:AVATARS[0],ty:'adulto'};
 
 /* ================= LÓGICA DEL ANFITRIÓN ================= */
-function newState(mode){return{v:1,mode,code,phase:'lobby',pk:0,seq:0,round:0,maxRounds:10,turnIdx:0,order:[],players:{},starPos:-1,dice:null,move:null,msg:null,after:null,pend:null,mg:null,log:[],mods:{},used:[],bonus:null};}
+function newState(mode){return{v:1,mode,code,phase:'lobby',pk:0,seq:0,round:0,maxRounds:10,turnIdx:0,order:[],players:{},mapId:'isla',mapPick:'isla',fork:null,starPos:-1,dice:null,move:null,msg:null,after:null,pend:null,mg:null,log:[],mods:{},used:[],bonus:null};}
 const cur=()=>S&&S.order[S.turnIdx];
 const P=id=>S.players[id];
+const M=()=>MAPC[S&&S.mapId]||MAPC.isla;
+const bridgeOpen=e=>(S.round+(e.par||0))%2===1;
+function edgeOk(e,p){if(e.g==='bridge'){const o=bridgeOpen(e);return{ok:o,why:o?'':'el puente está cerrado esta ronda'};}if(e.g==='toll'){const o=p.coins>=TOLL;return{ok:o,why:o?'':`te faltan monedas para la caseta (${TOLL} 🪙)`};}return{ok:true,why:''};}
+function arrowOf(a,b){const k=Math.round(Math.atan2(b.y-a.y,b.x-a.x)/(Math.PI/4));return({0:'➡️',1:'↘️',2:'⬇️',3:'↙️',4:'⬅️','-4':'⬅️','-3':'↖️','-2':'⬆️','-1':'↗️'})[k];}
 const nm=p=>p.avatar+' '+p.name;
 function setPhase(ph){S.phase=ph;S.pk++;}
 function logm(t){S.log.push(t);if(S.log.length>6)S.log.shift();}
@@ -251,18 +338,19 @@ function frenzyStart(){return S.maxRounds>=8?S.maxRounds-2:S.maxRounds;}
 function isFrenzy(){return S.round>=frenzyStart()&&S.round<=S.maxRounds;}
 function commit(){S.seq++;save('ft_save',{state:S,code,local,myPid});broadcast();render();}
 function broadcast(){if(local||!mq||!S||!S.code)return;pub(TOP+S.code+'/state',S,true);}
-function addPlayer(pr,pid){const used=Object.values(S.players).map(p=>p.color);const color=COLORS.find(c=>!used.includes(c))||COLORS[Object.keys(S.players).length%COLORS.length];pid=pid||uid();
-  S.players[pid]={id:pid,name:String(pr.name||'Jugador').slice(0,14),avatar:pr.avatar||'🙂',type:TYPES[pr.type]?pr.type:'adulto',color,pos:0,coins:START_COINS,stars:0,items:[],stats:{mg:0,maxCoins:START_COINS,ev:0},on:true};return pid;}
+function addPlayer(pr,pid,managed){const used=Object.values(S.players).map(p=>p.color);const color=COLORS.find(c=>!used.includes(c))||COLORS[Object.keys(S.players).length%COLORS.length];pid=pid||uid();
+  S.players[pid]={id:pid,name:String(pr.name||'Jugador').slice(0,14),avatar:pr.avatar||'🙂',type:TYPES[pr.type]?pr.type:'adulto',color,pos:0,coins:START_COINS,stars:0,items:[],stats:{mg:0,maxCoins:START_COINS,ev:0},on:true,managed:!!managed};return pid;}
 
 function startGame(){const ids=Object.keys(S.players);if(ids.length<2)return;
-  for(const p of Object.values(S.players)){p.pos=0;p.coins=START_COINS;p.stars=0;p.items=[];p.stats={mg:0,maxCoins:START_COINS,ev:0};}
-  S.order=shuffle(ids);S.round=1;S.turnIdx=0;S.starPos=-1;relocateStar();S.used=[];S.bonus=null;S.mods={};S.log=[];S.mg=null;S.pend=null;
-  S.msg={icon:'🎲',title:'¡Sorteo de turnos!',text:'Así quedó el orden de juego:',order:true};S.after='turn';setPhase('announce');logm('¡Comienza la fiesta!');commit();wake();}
+  S.mapId=S.mapPick==='random'?MAPS[rint(MAPS.length)].id:(MAPC[S.mapPick]?S.mapPick:'isla');
+  for(const p of Object.values(S.players)){p.pos=M().start;p.coins=START_COINS;p.stars=0;p.items=[];p.stats={mg:0,maxCoins:START_COINS,ev:0};}
+  S.order=shuffle(ids);S.round=1;S.turnIdx=0;S.starPos=-1;S.fork=null;relocateStar(M().start);S.used=[];S.bonus=null;S.mods={};S.log=[];S.mg=null;S.pend=null;
+  S.msg={icon:M().e,title:M().n,text:esc(M().d)+'<br><br><b>Orden de turnos:</b>',order:true};S.after='turn';setPhase('announce');logm('¡Comienza la fiesta!');commit();wake();}
 
-function relocateStar(){const occ=new Set(Object.values(S.players).map(p=>p.pos));
-  let o=BOARD.map((t,i)=>i).filter(i=>BOARD[i]==='blue'&&i!==S.starPos&&!occ.has(i));
-  if(!o.length)o=BOARD.map((t,i)=>i).filter(i=>BOARD[i]==='blue'&&i!==S.starPos);
-  S.starPos=o[rint(o.length)];}
+function relocateStar(fromPos){const mp=M(),occ=new Set(Object.values(S.players).map(p=>p.pos));
+  let base=mp.stars.filter(i=>i!==S.starPos&&!occ.has(i));if(!base.length)base=mp.stars.filter(i=>i!==S.starPos);
+  let pick=base;if(fromPos!=null){const d=distFrom(mp,fromPos);const far=base.filter(i=>d[i]>=6&&d[i]<=22);if(far.length)pick=far;}
+  S.starPos=pick[rint(pick.length)];}
 
 function hostAct(from,a){
   if(!S||!a)return;const c=cur(),can=from==='HOST'||from===c,host=from==='HOST',p=c?P(c):null;
@@ -273,11 +361,17 @@ function hostAct(from,a){
       kickNotify(a.pid);commit();}return;
     case 'ok':
       if(S.phase==='announce'&&host){setPhase(S.after||'turn');S.after=null;commit();}
-      else if(S.phase==='spaceMsg'&&can){const pend=S.pend;S.pend=null;if(pend&&pend.move){S.move={left:pend.move};setPhase('moving');commit();setTimeout(step,450);}else endTurn();}
+      else if(S.phase==='spaceMsg'&&can){const pend=S.pend;S.pend=null;
+        if(pend&&pend.star){if(p.coins>=STAR_COST){S.move={left:0};setPhase('star');commit();}else{S.msg={icon:'⭐',title:'¡Casi!',text:`Te faltan monedas: la estrella cuesta ${STAR_COST} 🪙.`};setPhase('spaceMsg');commit();}return;}
+        if(pend&&pend.move){S.move={left:pend.move};setPhase('moving');commit();setTimeout(step,450);}else endTurn();}
       else if(S.phase==='finalBonus'&&host){setPhase('end');commit();}
       return;
     case 'item':if(S.phase==='turn'&&can&&!S.mods.used)useItem(p,a);return;
     case 'roll':if(S.phase==='turn'&&can)roll(p);return;
+    case 'fork':if(S.phase==='fork'&&can){const e=M().nodes[p.pos].next.find(x=>x.to===a.to);if(!e||!edgeOk(e,p).ok)return;
+      if(e.g==='toll'){addC(p,-TOLL);logm(`${nm(p)} pagó ${TOLL} 🪙 en la caseta 🚧`);}
+      S.move.choice=e.to;S.fork=null;setPhase('moving');commit();setTimeout(step,250);}return;
+    case 'map':if(host&&S.phase==='lobby'&&(a.id==='random'||MAPC[a.id])){S.mapPick=a.id;if(a.id!=='random')S.mapId=a.id;commit();}return;
     case 'star':if(S.phase==='star'&&can)starDecision(p,!!a.buy);return;
     case 'buy':if(S.phase==='shop'&&can)buy(p,a.item);return;
     case 'duel':if(S.phase==='duelPick'&&can&&S.players[a.target]&&a.target!==c)startMG('duel',[c,a.target]);return;
@@ -288,7 +382,7 @@ function hostAct(from,a){
     case 'mgSubmit':if(host&&S.phase==='mgResults')mgSubmit(a);return;
     case 'mgDone':if(host&&S.phase==='mgReward')mgDone();return;
     case 'adj':if(host&&S.players[a.pid]){const q=P(a.pid);if(a.c)addC(q,a.c);if(a.s)q.stars=Math.max(0,q.stars+a.s);commit();}return;
-    case 'skip':if(host&&['turn','star','shop','spaceMsg','duelPick'].includes(S.phase)){logm(`Se saltó el turno de ${nm(p)}`);endTurn();}return;
+    case 'skip':if(host&&['turn','fork','star','shop','spaceMsg','duelPick'].includes(S.phase)){logm(`Se saltó el turno de ${nm(p)}`);endTurn();}return;
     case 'finish':if(host&&!['lobby','end','finalBonus'].includes(S.phase))finalStage();return;
     case 'restart':if(host&&S.phase==='end'){S.round=0;S.order=[];S.mg=null;setPhase('lobby');commit();}return;
   }
@@ -307,12 +401,22 @@ function roll(p){const r=()=>1+rint(10);let vals;
   S.dice={id:uid(),vals,bonus,total,pid:p.id};S.move={left:total};setPhase('rolling');commit();
   setTimeout(()=>{if(S&&S.phase==='rolling'){setPhase('moving');commit();setTimeout(step,300);}},2300);}
 
-function step(){if(!S||S.phase!=='moving')return;const p=P(cur());p.pos=(p.pos+1)%N;S.move.left--;
+function step(){if(!S||S.phase!=='moving')return;const p=P(cur()),mp=M();let to=null;
+  if(S.move.choice!=null){to=S.move.choice;S.move.choice=null;}
+  else{const nx=mp.nodes[p.pos].next;
+    if(nx.length>1){const av=nx.filter(e=>edgeOk(e,p).ok);
+      if(av.length>1){S.fork={from:p.pos};setPhase('fork');commit();return;}
+      const e=av[0]||nx.find(x=>!x.g)||nx[0];const bl=nx.find(x=>x!==e);
+      if(bl&&!edgeOk(bl,p).ok)logm(`${nm(p)}: ${edgeOk(bl,p).why}; sigue por el otro camino`);
+      if(e.g==='toll'&&p.coins>=TOLL){addC(p,-TOLL);logm(`${nm(p)} pagó ${TOLL} 🪙 en la caseta 🚧`);}
+      to=e.to;}
+    else to=nx[0].to;}
+  p.pos=to;S.move.left--;
   if(p.pos===S.starPos){if(p.coins>=STAR_COST){setPhase('star');commit();return;}if(S.move.left>0)logm(`${nm(p)} pasó por la ⭐ pero le faltan monedas`);}
   if(S.move.left>0){commit();setTimeout(step,420);}else land();}
 
 function starDecision(p,buy){
-  if(buy&&p.coins>=STAR_COST){addC(p,-STAR_COST);p.stars++;logm(`⭐ ¡${nm(p)} consiguió una estrella!`);relocateStar();
+  if(buy&&p.coins>=STAR_COST){addC(p,-STAR_COST);p.stars++;logm(`⭐ ¡${nm(p)} consiguió una estrella!`);relocateStar(p.pos);
     S.msg={icon:'🌟',title:'¡Estrella conseguida!',text:`${esc(nm(p))} ahora tiene ${p.stars} ⭐. ¡La estrella se mudó a otro lugar del tablero!`};
     S.pend=S.move.left>0?{move:S.move.left}:null;setPhase('spaceMsg');commit();return;}
   if(S.move.left>0){setPhase('moving');commit();setTimeout(step,420);}
@@ -324,15 +428,15 @@ const EVENTS=[
  [2,p=>{const o=S.order.filter(id=>id!==p.id);const q=P(o[rint(o.length)]);const t=p.pos;p.pos=q.pos;q.pos=t;return['🔀','¡Intercambio!',`${nm(p)} cambia de lugar con ${nm(q)}.`];}],
  [2,p=>{let tot=0;for(const id of S.order){if(id===p.id)continue;const g=-addC(p,-2);if(g>0){addC(P(id),g);tot+=g;}}return['🎁','Generosidad',`${nm(p)} regala 2 🪙 a cada jugador (${tot} en total).`];}],
  [2,p=>{let tot=0;for(const id of S.order){if(id===p.id)continue;const g=-addC(P(id),-2);addC(p,g);tot+=g;}return['💸','Recaudación',`Cada jugador le da 2 🪙 a ${nm(p)} (+${tot}).`];}],
- [2,()=>{relocateStar();return['🌠','¡La estrella se mudó!','Ahora está en otro lugar del tablero.'];}],
+ [2,()=>{relocateStar(null);return['🌠','¡La estrella se mudó!','Ahora está en otro lugar del tablero.'];}],
  [2,p=>{S.pend={move:3};return['💨','Viento a favor',`${nm(p)} avanza 3 casillas más.`];}],
  [2,p=>{const ks=Object.keys(ITEMS);if(p.items.length<3){const k=ks[rint(ks.length)];p.items.push(k);return['🎀','¡Regalo sorpresa!',`${nm(p)} recibe: ${ITEMS[k].e} ${ITEMS[k].n}.`];}const n=addC(p,5);return['🎀','¡Regalo sorpresa!',`La mochila está llena: ${nm(p)} recibe ${n} 🪙.`];}],
- [1,p=>{p.pos=(S.starPos-1+N)%N;S.pend={move:1};return['🌀','¡Portal mágico!',`${nm(p)} aparece junto a la estrella.`];}]
+ [1,p=>{p.pos=S.starPos;S.pend={star:true};return['🌀','¡Portal mágico!',`${nm(p)} aparece justo en la estrella.`];}]
 ];
 function doEvent(p,m){const tot=EVENTS.reduce((s,e)=>s+e[0],0);let r=Math.random()*tot,ev=EVENTS[0];for(const e of EVENTS){if((r-=e[0])<0){ev=e;break;}}
   const [icon,title,text]=ev[1](p,m);S.msg={icon,title,text:esc(text)};logm(`${title}: ${text}`);}
 
-function land(){const p=P(cur()),t=BOARD[p.pos],m=isFrenzy()?2:1;S.pend=null;
+function land(){const p=P(cur()),t=M().nodes[p.pos].t,m=isFrenzy()?2:1;S.pend=null;
   if(p.pos===S.starPos){S.msg={icon:'⭐',title:'¡Estás en la estrella!',text:`Necesitas ${STAR_COST} 🪙 para comprarla y tienes ${p.coins}.`};setPhase('spaceMsg');commit();return;}
   if(t==='blue'||t==='start'){const n=addC(p,3*m);S.msg={icon:'🔵',title:`+${n} monedas`,text:`${esc(nm(p))} cayó en casilla azul${m>1?' (¡doble por frenesí!)':''}.`};logm(`${nm(p)} ganó ${n} 🪙`);}
   else if(t==='red'){const n=-addC(p,-3*m);S.msg={icon:'🔴',title:`−${n} monedas`,text:`${esc(nm(p))} cayó en casilla roja${m>1?' (¡doble por frenesí!)':''}.`};logm(`${nm(p)} perdió ${n} 🪙`);}
@@ -413,7 +517,7 @@ function onMsg(t,m){let d=null;const s=m.toString();if(s){try{d=JSON.parse(s)}ca
     if(!joined){pendingS=d;return;}
     S=d;render();}
   else if(t.includes('/to/')&&d){
-    if(d.t==='joined'){joined=true;clearTimeout(joinT);myPid=d.pid;save('ft_pid_'+code,myPid);setStatus('');if(pendingS&&!S){S=pendingS;render();}pendingS=null;}
+    if(d.t==='joined'){joined=true;clearTimeout(joinT);if(d.spec){spectator=true;myPid=null;}else{myPid=d.pid;save('ft_pid_'+code,myPid);}setStatus('');if(pendingS&&!S){S=pendingS;render();}pendingS=null;}
     else if(d.t==='err'){toast(d.m);del('ft_client');leave();}}}
 
 /* anfitrión */
@@ -423,8 +527,9 @@ function tryHostBroker(bi){if(!isHost)return;if(bi>=BROKERS.length){setStatus(''
 function hostOnConnect(){mq.subscribe(TOP+code+'/up',{qos:1},()=>{commit();});startSeen();}
 function hostReopen(){if(!isHost||local)return;setStatus('Recuperando la sala…');mqOpen(brokerOf(code),hostOnConnect,()=>setTimeout(hostReopen,3000));}
 function startSeen(){clearInterval(seenI);seenI=setInterval(()=>{if(!isHost||local||!S)return;let ch=false;const now=Date.now();
-  for(const p of Object.values(S.players)){if(p.id===myPid)continue;const on=now-(lastSeen[p.id]||0)<15000;if(p.on!==on){p.on=on;ch=true;}}if(ch)commit();},4000);}
+  for(const p of Object.values(S.players)){if(p.id===myPid||p.managed){if(!p.on){p.on=true;ch=true;}continue;}const on=now-(lastSeen[p.id]||0)<15000;if(p.on!==on){p.on=on;ch=true;}}if(ch)commit();},4000);}
 function onHostData(d){if(!S)return;
+  if(d.t==='join'&&d.cid&&d.spec){pub(toCid(d.cid),{t:'joined',pid:null,spec:true});commit();return;}
   if(d.t==='join'&&d.cid){S.cids=S.cids||{};let pid=S.cids[d.cid];if(!pid||!S.players[pid])pid=d.pid&&S.players[d.pid]?d.pid:null;
     if(!pid){if(S.phase!=='lobby'){pub(toCid(d.cid),{t:'err',m:'La partida ya empezó. Espera la siguiente.'});return;}
       if(Object.keys(S.players).length>=MAX_PLAYERS){pub(toCid(d.cid),{t:'err',m:'La sala está llena (8 máximo).'});return;}
@@ -435,14 +540,14 @@ function onHostData(d){if(!S)return;
 function kickNotify(pid){if(!S.cids)return;for(const [cid,p] of Object.entries(S.cids)){if(p===pid){pub(toCid(cid),{t:'err',m:'El anfitrión te quitó de la sala.'});delete S.cids[cid];}}}
 
 /* invitado */
-function joinRoom(){if(!readName())return;const c=($('#jCode').value||'').trim().toUpperCase();
+function joinRoom(spec){if(!spec&&!readName())return;const c=($('#jCode').value||'').trim().toUpperCase();
   if(c.length!==4||LET.indexOf(c[0])<0){toast('Escribe el código de 4 letras');return;}if(!mqOk())return;
-  isHost=false;local=false;code=c;myPid=load('ft_pid_'+code);save('ft_client',{code});connectClient();}
+  isHost=false;local=false;spectator=!!spec;code=c;myPid=spec?null:load('ft_pid_'+code);save('ft_client',{code,spec:!!spec});connectClient();}
 function connectClient(){joined=false;pendingS=null;setStatus('Conectando a la sala '+code+'…');
   mqOpen(brokerOf(code),clientOnConnect,()=>{if(!code)return;if(!S){setStatus('');toast('No se pudo conectar al servidor. Revisa tu internet.');leave();}else setTimeout(connectClient,3000);});}
 function clientOnConnect(){mq.subscribe([TOP+code+'/state',toCid(myCid)],{qos:1},()=>sendJoin());
   clearInterval(pingI);pingI=setInterval(()=>{if(joined&&myPid)pub(TOP+code+'/up',{t:'ping',pid:myPid});},5000);}
-function sendJoin(){pub(TOP+code+'/up',{t:'join',cid:myCid,p:profile,pid:myPid});
+function sendJoin(){pub(TOP+code+'/up',spectator?{t:'join',cid:myCid,spec:true}:{t:'join',cid:myCid,p:profile,pid:myPid});
   if(joined)return;clearTimeout(joinT);
   joinT=setTimeout(()=>{if(joined||!code)return;
     if(!S){setStatus('');toast('No se encontró la sala '+code+'. Revisa el código y que el anfitrión siga en la sala.');del('ft_client');leave();}
@@ -457,22 +562,23 @@ function resume(){const sv=load('ft_save');if(!sv||!sv.state)return;if(!sv.local
   if(!local){Object.values(S.players).forEach(p=>{if(p.id!==myPid)p.on=false;});hostReopen();}
   if(S.phase==='rolling'){setPhase('moving');setTimeout(step,600);}else if(S.phase==='moving'){setTimeout(step,600);}else if(S.phase==='mgSpin'){setPhase('mgInfo');}
   commit();if(S.phase!=='lobby')wake();}
-function rejoin(){const cl=load('ft_client');if(!cl)return;if(!readName(true))return;if(!mqOk())return;isHost=false;local=false;code=cl.code;myPid=load('ft_pid_'+code);connectClient();}
+function rejoin(){const cl=load('ft_client');if(!cl)return;if(!readName(true))return;if(!mqOk())return;isHost=false;local=false;spectator=!!cl.spec;code=cl.code;myPid=spectator?null:load('ft_pid_'+code);connectClient();}
 function leave(){clearTimeout(joinT);clearInterval(pingI);clearInterval(seenI);const wasHost=isHost;
   const c=mq;mq=null;
   if(c){if(wasHost&&!local&&c.connected){try{c.publish(TOP+code+'/state','',{qos:1,retain:true});}catch(e){}}setTimeout(()=>{try{c.end()}catch(e){}},600);}
   if(wasHost&&S&&S.phase==='end')del('ft_save');
-  S=null;isHost=false;local=false;myPid=null;code='';joined=false;pendingS=null;localModal=null;gameBuilt=false;setStatus('');closeOv();render();}
+  S=null;isHost=false;local=false;spectator=false;myPid=null;code='';joined=false;pendingS=null;localModal=null;gameBuilt=false;setStatus('');closeOv();render();}
 function readName(silent){const el=$('#pName');if(el){profile.name=el.value.trim();save('ft_profile',profile);}
   if(!profile.name){if(!silent)toast('Escribe tu nombre primero');return silent?true:false;}return true;}
 
 /* ================= PANTALLAS ================= */
 function render(){
+  document.body.classList.toggle('tv',spectator);
   if(S&&localModal&&(localModal.t==='magnet'||localModal.t==='golden')&&(S.phase!=='turn'||!myTurn()||S.mods.used))localModal=null;
   if(!S){renderHome();return;}
   if(S.phase==='lobby'){renderLobby();return;}
   renderGame();
-  if(S.phase==='turn'&&!local&&myPid===cur()&&lastTurnPk!==S.pk){lastTurnPk=S.pk;vibrate([200,100,200]);tone(660,.1);tone(880,.15,'square',.05,.1);}
+  if(S.phase==='turn'&&!local&&myTurn()&&lastTurnPk!==S.pk){lastTurnPk=S.pk;vibrate([200,100,200]);tone(660,.1);tone(880,.15,'square',.05,.1);}
 }
 
 function renderHome(){gameBuilt=false;closeOv();const sv=load('ft_save'),cl=load('ft_client');
@@ -485,9 +591,10 @@ function renderHome(){gameBuilt=false;closeOv();const sv=load('ft_save'),cl=load
   <div class="card">
     <button class="btn big" data-a="create">📡 Crear sala</button>
     <div class="row"><input id="jCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button class="btn alt" data-a="join">Unirme</button></div>
+    <button class="btn ghost" data-a="joinTV">📺 Usar como pantalla (TV) con el código</button>
     <button class="btn ghost" data-a="local">📱 Jugar en un solo teléfono</button>
     ${sv&&sv.state&&sv.state.phase!=='end'?`<button class="btn ghost" data-a="resume">↩️ Reanudar partida ${sv.local?'local':'(sala '+esc(sv.code)+')'}${sv.state.round?' · ronda '+sv.state.round:''}</button>`:''}
-    ${cl?`<button class="btn ghost" data-a="rejoin">↩️ Volver a la sala ${esc(cl.code)}</button>`:''}
+    ${cl?`<button class="btn ghost" data-a="rejoin">↩️ Volver a la sala ${esc(cl.code)}${cl.spec?' (pantalla)':''}</button>`:''}
   </div>
   <details class="card help"><summary>¿Cómo se juega?</summary>${HELP}</details>`;
   const n=$('#pName');n.addEventListener('input',()=>{profile.name=n.value.trim();save('ft_profile',profile);});}
@@ -496,67 +603,59 @@ function renderLobby(){gameBuilt=false;closeOv();const ps=Object.values(S.player
   app.innerHTML=`<div class="topbar" style="color:#fff"><button class="btn ghost sm" data-a="leaveNow">← Salir</button><b>${local?'Un solo teléfono':'Sala'}</b></div>
   ${!local?`<div class="card center"><div class="muted">Código de la sala</div><div class="code">${esc(S.code)}</div><div class="muted">Los demás tocan “Unirme” y escriben este código</div></div>`:''}
   <div class="card"><h3>Jugadores (${ps.length}/${MAX_PLAYERS})</h3>
-    <div class="plist">${ps.map(p=>`<div class="pl" style="--c:${p.color}"><span class="pav">${p.avatar}</span><b>${esc(p.name)}</b>${p.id===myPid&&!local?' <span class="muted">(tú)</span>':''}<small>${TYPES[p.type].e} ${TYPES[p.type].l}</small>${!local?`<i class="dot ${p.on?'on':''}"></i>`:''}${isHost&&p.id!==myPid?`<button class="x" ${A({t:'kick',pid:p.id})}>✕</button>`:''}</div>`).join('')||'<p class="muted">Aún no hay jugadores</p>'}</div>
-    ${local&&ps.length<MAX_PLAYERS?`<div class="addp"><b>Agregar jugador</b>
+    <div class="plist">${ps.map(p=>`<div class="pl" style="--c:${p.color}"><span class="pav">${p.avatar}</span><b>${esc(p.name)}</b>${p.id===myPid&&!local?' <span class="muted">(tú)</span>':''}${p.managed&&!local?' <span class="muted">📱 anfitrión</span>':''}<small>${TYPES[p.type].e} ${TYPES[p.type].l}</small>${!local?`<i class="dot ${p.on?'on':''}"></i>`:''}${isHost&&p.id!==myPid?`<button class="x" ${A({t:'kick',pid:p.id})}>✕</button>`:''}</div>`).join('')||'<p class="muted">Aún no hay jugadores</p>'}</div>
+    ${isHost&&ps.length<MAX_PLAYERS?`<div class="addp"><b>${local?'Agregar jugador':'➕ Agregar jugador que juega en este teléfono'}</b>${local?'':'<div class="muted">Para niños o quien no tenga celular: su turno se juega desde aquí.</div>'}
       <input id="laName" maxlength="14" placeholder="Nombre" style="margin-top:6px">
       <div class="avs">${AVATARS.map(a=>`<button class="av ${a===la.av?'sel':''}" data-a="laAv" data-v="${a}">${a}</button>`).join('')}</div>
       <div class="types">${Object.entries(TYPES).map(([k,t])=>`<button class="chip ${k===la.ty?'sel':''}" data-a="laTy" data-v="${k}">${t.e} ${t.l}</button>`).join('')}</div>
       <button class="btn alt" data-a="laAdd">➕ Agregar</button></div>`:''}
   </div>
+  <div class="card"><h3>Mapa</h3>
+    ${isHost?`<div class="types">${MAPS.map(m=>`<button class="chip ${S.mapPick===m.id?'sel':''}" ${A({t:'map',id:m.id})}>${m.e} ${m.n}</button>`).join('')}<button class="chip ${S.mapPick==='random'?'sel':''}" ${A({t:'map',id:'random'})}>🎲 Al azar</button></div>`:''}
+    ${S.mapPick==='random'?`<div class="center"><div class="bigE">🎲</div><p>Se elegirá un mapa al azar al empezar</p></div>`:`<div class="mapPrev">${boardSVG(MAPC[S.mapPick]||MAPC.isla,1)}</div><p class="center"><b>${(MAPC[S.mapPick]||MAPC.isla).e} ${(MAPC[S.mapPick]||MAPC.isla).n}</b><br><span class="muted">${(MAPC[S.mapPick]||MAPC.isla).d}</span></p>`}
+  </div>
   ${isHost?`<div class="card"><h3>Rondas</h3><div class="types">${[5,8,10,15].map(n=>`<button class="chip ${S.maxRounds===n?'sel':''}" ${A({t:'rounds',n})}>${n} rondas</button>`).join('')}</div>
     ${!local?`<h3 style="margin-top:10px">¿Este teléfono juega?</h3><div class="types"><button class="chip ${myPid?'sel':''}" data-a="hplay" data-v="1">🙋 Sí, yo también juego</button><button class="chip ${!myPid?'sel':''}" data-a="hplay" data-v="0">⚖️ No, solo seré el juez</button></div>`:''}
     <p class="muted">El anfitrión es el juez de los minijuegos.</p>
     <button class="btn big green" ${A({t:'start'})} ${ps.length<2?'disabled':''}>🎉 ¡Empezar!</button>${ps.length<2?'<p class="muted center">Se necesitan al menos 2 jugadores</p>':''}</div>`
-  :`<div class="card center"><div class="bigE">⏳</div><p>Esperando a que el anfitrión empiece…</p></div>`}`;}
-
-function boardSVG(){const pts=COORDS.map(c=>c.join(',')).join(' ');
-  const decor=[['🌴',112,128],['🌼',248,128],['🍄',112,292],['🌴',250,292],['🌸',180,300],['🌳',180,112]].map(([e,x,y])=>`<text x="${x}" y="${y}" font-size="26" text-anchor="middle">${e}</text>`).join('');
-  return `<svg viewBox="0 0 360 400" class="bsvg">
-  <defs><radialGradient id="isl" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#bbf7d0"/><stop offset="1" stop-color="#4ade80"/></radialGradient></defs>
-  <rect x="6" y="6" width="348" height="388" rx="60" fill="url(#isl)" stroke="#15803d" stroke-width="4"/>
-  <polygon points="${pts}" fill="none" stroke="#fef3c7" stroke-width="22" stroke-linejoin="round"/>
-  <polygon points="${pts}" fill="none" stroke="#fcd34d" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
-  ${decor}
-  <text id="bRound" x="180" y="192" text-anchor="middle" class="bcT">RONDA</text>
-  <text id="bRoundN" x="180" y="228" text-anchor="middle" class="bcN"></text>
-  ${COORDS.map(([x,y],i)=>{const s=SP[BOARD[i]];return `<g class="sp" id="sp${i}"><circle cx="${x}" cy="${y}" r="15" fill="${s.c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+(s.fs>15?6:5)}" text-anchor="middle" font-size="${s.fs}" fill="#fff" font-weight="700">${s.i}</text></g>`;}).join('')}
-  </svg>`;}
+  :`<div class="card center"><div class="bigE">${spectator?'📺':'⏳'}</div><p>${spectator?'Esta pantalla mostrará el tablero. ':''}Esperando a que el anfitrión empiece…</p></div>`}`;}
 
 function ranked(){return S.order.map(P).slice().sort((a,b)=>b.stars-a.stars||b.coins-a.coins);}
-function myTurn(){if(!S)return false;const c=cur();if(!c)return false;if(local||myPid===c)return true;return isHost&&P(c)&&!P(c).on;}
+function myTurn(){if(!S)return false;const c=cur();if(!c)return false;if(local||myPid===c)return true;const q=P(c);return isHost&&!!q&&(q.managed||!q.on);}
 
 function renderGame(){
-  if(!gameBuilt){app.innerHTML=`<div class="hdr"><div><div class="rnd" id="gRound"></div><div class="who" id="gWho"></div></div>
+  if(!gameBuilt||builtMap!==S.mapId){builtMap=S.mapId;app.innerHTML=`<div class="game"><div class="hdr"><div><div class="rnd" id="gRound"></div>${spectator?'':''}<div class="who" id="gWho"></div></div>
     <div class="hbtns"><button data-a="snd" id="bSnd">${soundOn?'🔊':'🔇'}</button><button data-a="games">📖</button>${isHost?'<button data-a="admin">⚙️</button>':''}<button data-a="exit">✕</button></div></div>
     <div class="ticker" id="gLog"></div>
-    <div class="boardWrap">${boardSVG()}<div class="star" id="gStar">⭐</div><div id="gToks"></div></div>
-    <div class="panel" id="gPanel"></div>
-    <div class="scores" id="gScores"></div>`;gameBuilt=true;prevCoins={};}
+    <div class="boardWrap">${boardSVG(M(),S.round)}<div class="star" id="gStar">⭐</div><div id="gToks"></div><div id="gFork"></div></div>
+    <div class="gside"><div class="panel" id="gPanel"></div><div class="scores" id="gScores"></div></div></div>`;gameBuilt=true;prevCoins={};builtRound=-1;}
+  const mp=M();if(builtRound!==S.round){builtRound=S.round;const gg=$('#gGates');if(gg)gg.innerHTML=gatesSVG(mp,S.round);}
   const c=cur(),cp=c?P(c):null,fr=isFrenzy()&&!['end','finalBonus'].includes(S.phase);
   $('#gRound').textContent=`Ronda ${Math.min(S.round,S.maxRounds)}/${S.maxRounds}${fr?' 🔥':''}`;
-  $('#gWho').textContent=cp&&['turn','rolling','moving','star','shop','spaceMsg','duelPick'].includes(S.phase)?`Turno: ${cp.avatar} ${cp.name}`:(S.phase.startsWith('mg')?'🎮 Minijuego':'');
+  $('#gWho').textContent=cp&&['turn','rolling','moving','fork','star','shop','spaceMsg','duelPick'].includes(S.phase)?`Turno: ${cp.avatar} ${cp.name}`:(S.phase.startsWith('mg')?'🎮 Minijuego':'');
   $('#gLog').textContent=S.log[S.log.length-1]||'';
   $('#bRound').textContent=fr?'🔥 FRENESÍ':'RONDA';
   $('#bRoundN').textContent=`${Math.min(S.round,S.maxRounds)}/${S.maxRounds}`;
   document.querySelectorAll('.sp.starSp').forEach(e=>e.classList.remove('starSp'));
-  if(S.starPos>=0){const sp=$('#sp'+S.starPos);if(sp)sp.classList.add('starSp');const [x,y]=COORDS[S.starPos],st=$('#gStar');st.style.left=(x/3.6)+'%';st.style.top=(y/4)+'%';}
+  if(S.starPos>=0){const sp=$('#sp'+S.starPos);if(sp)sp.classList.add('starSp');const nd=mp.nodes[S.starPos],st=$('#gStar');st.style.left=(nd.x/4)+'%';st.style.top=(nd.y/4.6)+'%';}
+  const fk=$('#gFork');fk.innerHTML='';if(S.phase==='fork'&&c){const from=mp.nodes[P(c).pos];from.next.forEach((e,i)=>{const b=mp.nodes[e.to],ok=edgeOk(e,P(c)).ok;fk.insertAdjacentHTML('beforeend',`<div class="fopt ${ok?'':'no'}" style="left:${b.x/4}%;top:${b.y/4.6}%">${ok?i+1:'✕'}</div>`);});}
   const groups={};S.order.forEach(id=>{const p=P(id);(groups[p.pos]=groups[p.pos]||[]).push(id);});
   const tk=$('#gToks');let moved=false;
   [...tk.children].forEach(el=>{if(!S.players[el.dataset.id])el.remove();});
   S.order.forEach(id=>{const p=P(id);let el=document.getElementById('tk'+id);
     if(!el){el=document.createElement('div');el.id='tk'+id;el.dataset.id=id;el.className='tok';tk.appendChild(el);}
     el.textContent=p.avatar;el.style.setProperty('--c',p.color);
-    const g=groups[p.pos],k=g.indexOf(id),n=g.length,[x,y]=COORDS[p.pos],r=n>1?12:0,ang=2*Math.PI*k/n-Math.PI/2;
-    const L=((x+r*Math.cos(ang))/3.6).toFixed(2)+'%',T=((y+r*Math.sin(ang))/4).toFixed(2)+'%';
+    const g=groups[p.pos],k=g.indexOf(id),n=g.length,x=mp.nodes[p.pos].x,y=mp.nodes[p.pos].y,r=n>1?11:0,ang=2*Math.PI*k/n-Math.PI/2;
+    const L=((x+r*Math.cos(ang))/4).toFixed(2)+'%',T=((y+r*Math.sin(ang))/4.6).toFixed(2)+'%';
     if(el.dataset.l!==L||el.dataset.t!==T){if(el.dataset.l)moved=true;el.dataset.l=L;el.dataset.t=T;el.style.left=L;el.style.top=T;}
-    el.classList.toggle('cur',id===c&&['turn','rolling','moving','star','shop','spaceMsg','duelPick'].includes(S.phase));});
+    el.classList.toggle('cur',id===c&&['turn','rolling','moving','fork','star','shop','spaceMsg','duelPick'].includes(S.phase));});
   if(moved&&S.phase==='moving')tone(620,.05,'triangle',.08);
   renderScores();renderPanel();renderOverlay();}
 
 function renderScores(){const r=ranked(),c=cur();
   $('#gScores').innerHTML=r.map((p,i)=>{const b=prevCoins[p.id]!==undefined&&prevCoins[p.id]!==p.coins;
     return `<div class="sc ${p.id===c&&!S.phase.startsWith('mg')?'cur':''} ${!local&&!p.on?'off':''}" style="--c:${p.color}"><span class="rk">${i+1}º</span>
-    <div class="nm">${p.avatar} ${esc(p.name)}${p.id===myPid&&!local?' (tú)':''}</div>
+    <div class="nm">${p.avatar} ${esc(p.name)}${p.id===myPid&&!local?' (tú)':''}${p.managed&&!local?' 📱':''}</div>
     <div class="vals"><span>⭐ ${p.stars}</span><span class="${b?'bump':''}">🪙 ${p.coins}</span></div>
     <div class="its">${p.items.map(k=>ITEMS[k].e).join(' ')}${!local&&!p.on?' <small class="muted">desconectado</small>':''}</div></div>`;}).join('');
   r.forEach(p=>{if(prevCoins[p.id]!==undefined&&p.coins>prevCoins[p.id])coinSnd();prevCoins[p.id]=p.coins;});}
@@ -564,11 +663,16 @@ function renderScores(){const r=ranked(),c=cur();
 function renderPanel(){const c=cur(),p=c?P(c):null,el=$('#gPanel'),mine=myTurn();let h='';
   if(S.phase==='turn'&&p){
     if(mine){const used=S.mods.used;
-      h=`<div class="center"><b>${p.avatar} ${esc(p.name)}, ¡es tu turno!</b></div>`;
+      h=`<div class="center"><b>${p.avatar} ${esc(p.name)}, ¡es tu turno!</b>${!local&&p.managed?'<div class="muted">Juega desde este teléfono</div>':''}</div>`;
       if(p.items.length&&!used)h+=`<div class="muted center">Antes de tirar puedes usar un objeto:</div><div class="items">${p.items.map(k=>`<button class="item" data-a="item" data-k="${k}">${ITEMS[k].e}<small>${ITEMS[k].n}</small></button>`).join('')}</div>`;
       if(used)h+=`<div class="center muted">Usaste ${ITEMS[used].e} ${ITEMS[used].n}${S.mods.golden?' ('+S.mods.golden+')':''}</div>`;
       h+=`<button class="btn big pulse" ${A({t:'roll'})}>🎲 ¡Tirar dado!</button>`;}
     else h=`<div class="wait">Turno de ${p.avatar} <b>${esc(p.name)}</b>…${!local&&!p.on?'<br><small>(desconectado: el anfitrión puede tirar por él)</small>':''}</div>`;}
+  else if(S.phase==='fork'&&p){const nd=M().nodes[p.pos];
+    if(mine)h=`<div class="center"><b>🔀 ${p.avatar} ¿Por dónde quieres ir?</b><div class="muted">Te faltan ${S.move?S.move.left:0} casillas · la ⭐ está en el tablero</div></div>`+nd.next.map((e,i)=>{const st=edgeOk(e,p),b=M().nodes[e.to];
+      const gl=e.g==='toll'?` · 🚧 cuesta ${TOLL} 🪙`:e.g==='bridge'?(st.ok?' · 🌉 abierto':' · ⛔ cerrado'):'';
+      return `<button class="pick" ${st.ok?A({t:'fork',to:e.to}):'disabled'}><span class="pav">${arrowOf(nd,b)}</span><span><b>${esc(e.n||'Seguir el camino')}</b>${gl}${st.ok?'':`<br><small>No se puede: ${st.why}</small>`}</span><span class="num">${st.ok?i+1:'✕'}</span></button>`;}).join('');
+    else h=`<div class="wait">🔀 ${p.avatar} <b>${esc(p.name)}</b> está eligiendo camino…</div>`;}
   else if(S.phase==='moving'&&p)h=`<div class="wait">🏃 ${p.avatar} avanza… faltan <b>${S.move?S.move.left:0}</b></div>`;
   else if(S.phase.startsWith('mg'))h=`<div class="wait">🎮 Minijuego en curso</div>`;
   else if(S.phase==='end'||S.phase==='finalBonus')h=`<div class="wait">🏆 ¡Fin de la partida!</div>`;
@@ -699,7 +803,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
     case 'pav':readName(true);profile.avatar=b.dataset.v;save('ft_profile',profile);renderHome();break;
     case 'pty':readName(true);profile.type=b.dataset.v;save('ft_profile',profile);renderHome();break;
     case 'create':createRoom();break;
-    case 'join':joinRoom();break;
+    case 'join':joinRoom(false);break;
+    case 'joinTV':joinRoom(true);break;
     case 'local':readName(true);startLocal();break;
     case 'resume':resume();break;
     case 'rejoin':rejoin();break;
@@ -707,7 +812,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
     case 'hplay':if(!isHost||S.phase!=='lobby')break;if(b.dataset.v==='1'&&!myPid){if(Object.keys(S.players).length>=MAX_PLAYERS){toast('La sala está llena');break;}myPid=addPlayer(profile);}else if(b.dataset.v==='0'&&myPid){delete S.players[myPid];myPid=null;}commit();break;
     case 'laAv':la.av=b.dataset.v;keepLaName(()=>renderLobby());break;
     case 'laTy':la.ty=b.dataset.v;keepLaName(()=>renderLobby());break;
-    case 'laAdd':{const name=($('#laName').value||'').trim();if(!name){toast('Escribe un nombre');break;}addPlayer({name,avatar:la.av,type:la.ty});la.av=nextAv();commit();break;}
+    case 'laAdd':{if(!isHost||!S||S.phase!=='lobby')break;if(Object.keys(S.players).length>=MAX_PLAYERS){toast('Ya son 8 jugadores');break;}const name=($('#laName').value||'').trim();if(!name){toast('Escribe un nombre');break;}addPlayer({name,avatar:la.av,type:la.ty},null,!local);la.av=nextAv();commit();break;}
     case 'item':{const k=b.dataset.k;if(k==='magnet'||k==='golden'){localModal={t:k};renderOverlay();}else send({t:'item',item:k});break;}
     case 'useMag':localModal=null;send({t:'item',item:'magnet',target:b.dataset.id});renderOverlay();break;
     case 'useGold':localModal=null;send({t:'item',item:'golden',v:+b.dataset.n});renderOverlay();break;
